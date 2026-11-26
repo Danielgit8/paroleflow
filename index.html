@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1012">
 <title>ParoleFlow</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   color-scheme: dark;
@@ -1387,6 +1390,11 @@ let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(curTab === 'ab') AB.redraw(); }, 120); });
 
 TTS.init(); XR.init(); AB.init(); Tabu.init(); Mono.init();
+
+// Installierbar machen (nur über https/localhost, unter file:// passiert hier nichts)
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 showTab(store.get('tab', 'xray'));
 </script>
 </body>
