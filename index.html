@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1012">
+<title>ParoleFlow</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0f1012; --panel:#16181b; --panel2:#1c1f23; --line:#272b31; --line2:#353a41;
+  --text:#ebe6dc; --muted:#8e939a; --accent:#d4ad66; --accent-ink:#1b1508;
+  --li:#7fc4b3; --en:#5f8c82; --eli:#e3a65a; --fu:#e2806e; --rec:#e25b55;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+.wrap{width:100%;max-width:860px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;padding:14px 0 6px;flex-wrap:wrap}
+.brand b{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.01em}
+.brand span{color:var(--muted);font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:10px 4px 11px;font:inherit;font-size:14px;cursor:pointer;min-height:auto;justify-content:center}
+.tabs button:hover{color:var(--text);border-color:transparent;border-bottom-color:var(--line2)}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+kbd{font:600 11px/1 var(--sans);color:var(--muted);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:2px 5px;background:var(--panel2)}
+main{flex:1;padding:18px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.lbl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row.tight{margin-top:0}
+.spacer{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+button,.btn{font:inherit;font-size:14px;color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2;user-select:none}
+button:hover,.btn:hover{border-color:#4b5159}
+button:focus-visible,.btn:focus-within,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.vh:focus-visible + .btn{outline:2px solid var(--accent);outline-offset:2px}
+button.ghost{background:transparent}
+button.sm{min-height:34px;padding:5px 10px;font-size:13px}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.rec.on{background:var(--rec);border-color:var(--rec);color:#fff}
+textarea{width:100%;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:12px;font:19px/1.5 var(--serif)}
+input.txt{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font:16px/1.4 var(--sans);min-height:44px}
+textarea.mono{margin-top:12px;font:13px/1.5 ui-monospace,Consolas,monospace}
+select{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;min-height:42px;max-width:100%}
+input[type=range]{accent-color:var(--accent);flex:1;min-width:120px}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+label.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.meter{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle}
+.meter i{display:block;height:100%;width:0;background:var(--li)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:100%;background:var(--accent)}
+.status{min-height:20px;font-size:13px;color:var(--muted);margin-top:10px}
+
+/* Akustik-Röntgen */
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.legend span{white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.xr-out{font-family:var(--serif);font-size:23px;line-height:2.55;overflow-wrap:break-word;min-height:60px}
+.xr-out ruby{ruby-position:over;ruby-align:center;white-space:nowrap}
+.xr-out rt{font:600 13px/1 var(--sans);letter-spacing:.02em}
+.arc{display:inline-block;width:.5em;height:.3em;border:2px solid currentColor;border-top:0;border-radius:0 0 .6em .6em;vertical-align:-.12em;margin:0 .03em}
+ruby.fu{text-decoration:underline 2px var(--fu);text-underline-offset:7px}
+ruby.fu rt{color:var(--fu)}
+ruby.eli{text-decoration:underline 2px var(--eli);text-underline-offset:7px}
+ruby.eli rt{color:var(--eli)}
+s.drop{color:var(--eli);opacity:.75;text-decoration-thickness:2px}
+.lk{font-family:var(--sans);font-weight:700}
+.lk.li,.lk.li rt{color:var(--li)}
+.lk.opt{opacity:.6}
+.lk.en{color:var(--en)}
+.xr-spoken{font-family:var(--serif);font-size:20px;font-style:italic;color:#d9d3c7;overflow-wrap:break-word;line-height:1.6}
+.xr-list{list-style:none;margin:0;padding:0;font-size:14px}
+.xr-list li{padding:9px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:12px 1fr;gap:2px 10px}
+.xr-list li:first-child{border-top:0}
+.xr-list .fr{font-family:var(--serif);font-size:16px}
+.dot{width:10px;height:10px;border-radius:3px;margin-top:6px}
+.c-li{background:var(--li)} .c-en{background:var(--en)} .c-eli{background:var(--eli)} .c-fu{background:var(--fu)}
+
+/* A-B */
+.drop{border:1.5px dashed var(--line2);border-radius:14px;padding:18px 16px;text-align:center;margin-bottom:14px;background:var(--panel)}
+.drop.over{border-color:var(--accent);background:#1a1913}
+.drop p{margin:0 0 12px}
+.drop .pick{min-height:52px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.touch-only{display:none}
+@media (hover:none){ .desk-only{display:none} .touch-only{display:inline} .drop .pick{width:100%;justify-content:center} }
+canvas.wave{display:block;width:100%;height:120px;background:var(--bg);border-radius:10px;cursor:crosshair;touch-action:pan-y}
+canvas.mini{display:block;width:100%;height:34px;margin-top:8px;background:var(--bg);border-radius:6px}
+.times{justify-content:space-between;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);margin-top:8px}
+.speed output{font-variant-numeric:tabular-nums;width:52px;text-align:right}
+.takes{list-style:none;margin:12px 0 0;padding:0}
+.takes li{border-top:1px solid var(--line);padding:12px 0}
+.takes li:first-child{border-top:0}
+.take-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.takes audio{width:100%;margin-top:10px;height:36px}
+.takes .fr{font-family:var(--serif);font-size:16px}
+
+/* Tabu */
+.tb-word{font-family:var(--serif);font-size:38px;line-height:1.15;margin:10px 0 2px}
+.tb-tabu{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tb-tabu li{font-family:var(--serif);font-size:17px;padding:4px 12px;border-radius:999px;border:1px solid #5a3a35;color:#f0b4a8;background:#231816}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;font-size:28px;color:var(--text)}
+.timer.low{color:var(--fu)}
+.starters{font-family:var(--serif);font-size:15px;color:var(--muted);margin-top:14px}
+.ex{margin:0;padding-left:22px}
+.ex li{font-family:var(--serif);font-size:18px;padding:8px 0;border-top:1px solid var(--line)}
+.ex li:first-child{border-top:0}
+.ex .row{margin-top:6px}
+
+/* Monolog */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:5px 12px;border-radius:999px;font-size:13px}
+.mo-prompt{font-family:var(--serif);font-size:25px;line-height:1.35;margin:16px 0 4px}
+.timer.big{font-size:64px;line-height:1;text-align:center;margin:4px 0 0;font-weight:500;letter-spacing:.01em}
+.center{justify-content:center;text-align:center}
+
+footer.keys{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:12px 0 18px}
+footer.keys .wrap{display:flex;flex-wrap:wrap;gap:6px 16px}
+footer.keys span{white-space:nowrap}
+
+@media (max-width:600px){
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .tabs kbd{display:none}
+  .xr-out{font-size:20px}
+  .tb-word{font-size:31px}
+  .mo-prompt{font-size:21px}
+  .timer.big{font-size:52px}
+  footer.keys{display:none}
+}
+@media (hover:none){ footer.keys{display:none} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>ParoleFlow</b><span>Französisch hören, nachsprechen, frei reden</span></div>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <button role="tab" data-tab="xray" aria-controls="tab-xray"><kbd>1</kbd> Akustik-Röntgen</button>
+      <button role="tab" data-tab="ab" aria-controls="tab-ab"><kbd>2</kbd> A-B Shadowing</button>
+      <button role="tab" data-tab="tabu" aria-controls="tab-tabu"><kbd>3</kbd> Tabu-Umschreiber</button>
+      <button role="tab" data-tab="mono" aria-controls="tab-mono"><kbd>4</kbd> Monolog-Timer</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 · Akustik-Röntgen -->
+<section id="tab-xray" role="tabpanel" hidden>
+  <div class="card">
+    <label class="lbl" for="xr-input">Französischer Text</label>
+    <textarea id="xr-input" rows="4" spellcheck="false" lang="fr" placeholder="z. B. Je ne sais pas, il y a les amis qui arrivent."></textarea>
+    <div class="row">
+      <button id="xr-sample" class="ghost">Beispiel laden</button>
+      <span class="spacer"></span>
+      <select id="xr-voice" aria-label="Stimme"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="c-li"></i>Liaison</span>
+      <span><i class="c-en"></i>Enchaînement</span>
+      <span><i class="c-eli"></i>Elision, e fällt weg</span>
+      <span><i class="c-fu"></i>Verschmelzung</span>
+    </div>
+    <div id="xr-out" class="xr-out" lang="fr"></div>
+    <span class="lbl" style="margin-top:14px">So klingt es gesprochen</span>
+    <div id="xr-spoken" class="xr-spoken" lang="fr"></div>
+    <div class="row">
+      <button class="primary" data-rate="0.75">▶ 0.75×</button>
+      <button data-rate="1">▶ 1.0×</button>
+      <button id="xr-stop" class="ghost">■ Stopp</button>
+    </div>
+    <div id="xr-tts-note" class="status"></div>
+  </div>
+
+  <div class="card">
+    <span class="lbl">Gefunden</span>
+    <ul id="xr-list" class="xr-list"></ul>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="xr-de">Deutsche Übersetzung</label>
+    <input type="text" id="xr-de" class="txt" autocomplete="off" placeholder="z. B. Ich weiß nicht, da kommen die Freunde.">
+    <div class="row">
+      <button id="xr-copy" class="primary">Als Obsidian-Callout kopieren</button>
+      <span id="xr-copy-state" class="muted small" role="status" aria-live="polite"></span>
+    </div>
+    <textarea id="xr-copy-fallback" class="mono" rows="4" readonly hidden></textarea>
+  </div>
+</section>
+
+<!-- 2 · A-B Shadowing -->
+<section id="tab-ab" role="tabpanel" hidden>
+  <div id="ab-drop" class="drop">
+    <p><strong class="desk-only">Audiodatei hier reinziehen oder auswählen</strong><strong class="touch-only">Audiodatei vom Handy auswählen</strong> <span class="muted">(MP3, M4A, WAV)</span></p>
+    <input type="file" id="ab-file" class="vh" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.oga,.opus,.flac,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav">
+    <label class="btn primary pick" for="ab-file">♪ Audiodatei auswählen</label>
+    <div id="ab-name" class="muted small" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <canvas id="ab-wave" class="wave" aria-label="Wellenform. Klicken springt, Ziehen setzt einen Loop."></canvas>
+    <div class="row times"><span id="ab-time">0:00.0 / 0:00.0</span><span id="ab-loopinfo">Kein Loop</span></div>
+    <div class="row">
+      <button id="ab-play" class="primary">▶ Play</button>
+      <button id="ab-seta">A setzen</button>
+      <button id="ab-setb">B setzen</button>
+      <button id="ab-loop" aria-pressed="false">Loop aus</button>
+      <button id="ab-clear" class="ghost">Loop löschen</button>
+    </div>
+    <div class="row speed">
+      <label for="ab-speed" class="small muted">Tempo</label>
+      <input type="range" id="ab-speed" min="0.7" max="1.1" step="0.05" value="1">
+      <output id="ab-speed-out" for="ab-speed">1.00×</output>
+    </div>
+    <div id="ab-status" class="status">Tipp: In der Wellenform ziehen setzt A und B auf einmal.</div>
+  </div>
+
+  <div class="card">
+    <div class="row tight">
+      <button id="ab-rec" class="rec">● Aufnahme</button>
+      <span class="meter"><i id="ab-meter"></i></span>
+      <span id="ab-recstate" class="muted small">Mit Kopfhörern kannst du gleichzeitig zum Original sprechen.</span>
+    </div>
+    <ul id="ab-takes" class="takes"></ul>
+  </div>
+</section>
+
+<!-- 3 · Tabu-Umschreiber -->
+<section id="tab-tabu" role="tabpanel" hidden>
+  <div class="card">
+    <div class="row tight" style="justify-content:space-between">
+      <span id="tb-count" class="muted small"></span>
+      <span id="tb-timer" class="timer">20</span>
+    </div>
+    <div id="tb-word" class="tb-word" lang="fr"></div>
+    <div id="tb-de" class="muted"></div>
+    <span class="lbl" style="margin-top:16px">Tabu <span style="text-transform:none;letter-spacing:0">(das Wort selbst auch)</span></span>
+    <ul id="tb-tabu" class="tb-tabu" lang="fr"></ul>
+    <div class="starters" lang="fr">C'est un truc qui … · C'est quand … · On l'utilise pour … · C'est l'endroit où …</div>
+    <div class="bar"><i id="tb-bar"></i></div>
+    <div class="row">
+      <button id="tb-start" class="primary">Start</button>
+      <button id="tb-reveal" class="ghost">Aufdecken</button>
+      <button id="tb-next">Nächste Karte →</button>
+    </div>
+  </div>
+  <div class="card" id="tb-excard" hidden>
+    <span class="lbl">So könntest du es umschreiben</span>
+    <ol id="tb-ex" class="ex" lang="fr"></ol>
+  </div>
+</section>
+
+<!-- 4 · Monolog-Timer -->
+<section id="tab-mono" role="tabpanel" hidden>
+  <div class="card">
+    <div id="mo-cats" class="chips" role="group" aria-label="Bereich"></div>
+    <div id="mo-prompt" class="mo-prompt" lang="fr"></div>
+    <div id="mo-de" class="muted"></div>
+    <div class="row">
+      <button id="mo-new" class="ghost">Neuer Prompt</button>
+      <button id="mo-say" class="ghost">▶ Vorlesen</button>
+    </div>
+  </div>
+  <div class="card">
+    <div id="mo-timer" class="timer big">2:00</div>
+    <div class="bar"><i id="mo-bar"></i></div>
+    <div class="row center">
+      <button id="mo-start" class="primary">Start</button>
+      <button id="mo-done" disabled>Fertig</button>
+      <label class="check"><input type="checkbox" id="mo-rec" checked> Aufnahme mitlaufen</label>
+      <span class="meter"><i id="mo-meter"></i></span>
+    </div>
+    <div id="mo-status" class="status center"></div>
+  </div>
+  <div class="card">
+    <span class="lbl">Meine Aufnahmen</span>
+    <p id="mo-empty" class="muted small" style="margin:0">Noch nichts aufgenommen.</p>
+    <ul id="mo-list" class="takes"></ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="keys"><div class="wrap" id="keyhint"></div></footer>
+
+<script>
+'use strict';
+
+/* ---------- Kleinkram ---------- */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('pf.'+k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('pf.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const frp = s => s.replace(/\s+([?!:;])/g, ' $1');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fmt(t, tenth = true){
+  if(!isFinite(t) || t < 0) t = 0;
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return m + ':' + (tenth ? s.toFixed(1).padStart(4, '0') : String(Math.floor(s)).padStart(2, '0'));
+}
+
+let actx = null;
+function ctx(){
+  if(!actx){ const AC = window.AudioContext || window.webkitAudioContext; actx = new AC(); }
+  if(actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function beep(freq = 660, dur = 0.18, vol = 0.12){
+  try{
+    const c = ctx(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }catch(e){}
+}
+
+/* Countdown mit setInterval, damit er auch bei Hintergrund-Tabs weiterläuft */
+function Countdown(total, onTick, onDone){
+  let remain = total, t0 = 0, running = false, iv = 0;
+  const now = () => running ? remain - (performance.now() - t0) / 1000 : remain;
+  const step = () => {
+    const r = now();
+    if(r <= 0){ clearInterval(iv); running = false; remain = 0; onTick(0); onDone(); return; }
+    onTick(r);
+  };
+  return {
+    start(){ if(running || remain <= 0) return; running = true; t0 = performance.now(); iv = setInterval(step, 100); step(); },
+    pause(){ if(!running) return; remain = now(); running = false; clearInterval(iv); onTick(remain); },
+    reset(v = total){ clearInterval(iv); running = false; total = v; remain = v; onTick(remain); },
+    get running(){ return running; },
+    get remain(){ return now(); }
+  };
+}
+
+/* ---------- Vorlesen (Web Speech API) ---------- */
+const TTS = {
+  ok: 'speechSynthesis' in window,
+  voices: [], voice: null, last: 0.75, waiters: [],
+  // Android meldet Sprachen teils als "fr_FR"
+  isFr: v => /^fr([-_]|$)/i.test(v.lang),
+  isFrFR: v => /^fr[-_]FR$/i.test(v.lang),
+  note(m){ $('#xr-tts-note').textContent = m; },
+  load(){
+    const all = speechSynthesis.getVoices().filter(this.isFr);
+    const score = v => (this.isFrFR(v) ? 10 : 0) + (/natural|online|neural/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+    all.sort((a, b) => score(b) - score(a));
+    this.voices = all;
+    const sel = $('#xr-voice'), saved = store.get('voice', '');
+    sel.innerHTML = all.length
+      ? all.map((v, i) => `<option value="${i}">${esc(v.name.replace(/^Microsoft\s+/, ''))} · ${esc(v.lang)}</option>`).join('')
+      : '<option>Keine französische Stimme</option>';
+    // Gespeicherte Stimme nur, wenn sie noch da und französisch ist, sonst die beste fr-FR-Stimme
+    let idx = all.findIndex(v => v.name === saved);
+    if(idx < 0) idx = 0;
+    sel.value = String(idx);
+    this.voice = all[idx] || null;
+    if(all.length){
+      this.note(this.isFrFR(this.voice) ? '' : 'Keine fr-FR-Stimme gefunden, es liest eine andere französische Stimme vor.');
+      this.waiters.splice(0).forEach(r => r());
+    } else if(speechSynthesis.getVoices().length){
+      this.note('Keine französische Stimme gefunden, deshalb klingt es deutsch. Windows: Einstellungen › Zeit und Sprache › Sprache › Französisch hinzufügen. Android: Einstellungen › Sprachausgabe › Sprachdaten für Französisch laden.');
+    }
+  },
+  init(){
+    if(!this.ok){ this.note('Dieser Browser kann nicht vorlesen. In Chrome oder Edge klappt es.'); return; }
+    this.load();
+    if(speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => this.load());
+    else speechSynthesis.onvoiceschanged = () => this.load();
+    $('#xr-voice').addEventListener('change', e => {
+      this.voice = this.voices[+e.target.value] || null;
+      if(this.voice) store.set('voice', this.voice.name);
+    });
+  },
+  // Chrome lädt Stimmen erst nach einer Weile: höchstens 2 s darauf warten
+  ready(){
+    if(this.voices.length) return Promise.resolve();
+    this.load();
+    if(this.voices.length) return Promise.resolve();
+    return new Promise(res => { this.waiters.push(res); setTimeout(res, 2000); });
+  },
+  async speak(text, rate = this.last){
+    if(!this.ok || !text.trim()) return;
+    this.last = rate;
+    speechSynthesis.cancel();
+    await this.ready();
+    const v = this.voice;
+    const parts = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+/);
+    setTimeout(() => {
+      parts.forEach(p => {
+        const u = new SpeechSynthesisUtterance(p);
+        u.voice = v;                                        // feste französische Stimme
+        u.lang = v ? v.lang.replace('_', '-') : 'fr-FR';    // lang passend zur Stimme, sonst ignoriert Android sie
+        u.rate = rate;
+        speechSynthesis.speak(u);
+      });
+    }, 60);
+  },
+  stop(){ if(this.ok) speechSynthesis.cancel(); },
+  get speaking(){ return this.ok && (speechSynthesis.speaking || speechSynthesis.pending); }
+};
+
+/* ---------- Mikrofon + MediaRecorder ---------- */
+const Mic = {
+  stream: null, timer: 0,
+  async get(){
+    clearTimeout(this.timer);
+    if(this.stream && this.stream.active) return this.stream;
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    return this.stream;
+  },
+  releaseLater(){
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { if(this.stream){ this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } }, 90000);
+  }
+};
+const IS_FILE = location.protocol === 'file:';
+const SERVER_HINT = 'Lösung: im Ordner „python -m http.server 8000“ starten und http://localhost:8000 öffnen.';
+function micError(e){
+  const name = e && e.name, msg = e && e.message;
+  if(msg === 'insecure') return 'Mikrofon geht hier nicht: Der Browser erlaubt es nur über https oder localhost. ' + (IS_FILE ? SERVER_HINT : '');
+  if(msg === 'unsupported') return 'Dieser Browser kann nicht aufnehmen. Chrome oder Edge nehmen.';
+  if(name === 'NotAllowedError' || name === 'SecurityError'){
+    return IS_FILE
+      ? 'Mikrofon blockiert. Wenn du nicht selbst auf „Blockieren“ geklickt hast, liegt es daran, dass die App direkt als Datei geöffnet ist. ' + SERVER_HINT
+      : 'Mikrofon ist blockiert. Links in der Adressleiste den Zugriff erlauben und neu laden.';
+  }
+  if(name === 'NotFoundError' || name === 'OverconstrainedError') return 'Kein Mikrofon gefunden.';
+  if(name === 'NotReadableError' || name === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt.';
+  return 'Aufnahme konnte nicht starten.' + (IS_FILE ? ' ' + SERVER_HINT : '');
+}
+const Recorder = {
+  async start(meterEl){
+    // Unsichere Kontexte (je nach Browser auch file://) haben gar kein navigator.mediaDevices
+    if(window.isSecureContext === false) throw new Error('insecure');
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(IS_FILE ? 'insecure' : 'unsupported');
+    if(!window.MediaRecorder) throw new Error('unsupported');
+    const stream = await Mic.get();
+    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    const chunks = [];
+    mr.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+    let src = null, iv = 0;
+    try{
+      const c = ctx(); src = c.createMediaStreamSource(stream);
+      const an = c.createAnalyser(); an.fftSize = 1024; src.connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      iv = setInterval(() => {
+        an.getByteTimeDomainData(buf);
+        let p = 0; for(let i = 0; i < buf.length; i++){ const v = Math.abs(buf[i] - 128); if(v > p) p = v; }
+        if(meterEl) meterEl.style.width = Math.min(100, p / 128 * 170) + '%';
+      }, 60);
+    }catch(e){}
+    let acc = 0, t0 = performance.now(), paused = false;
+    mr.start(250);
+    const cleanup = () => { clearInterval(iv); if(meterEl) meterEl.style.width = '0'; try{ src && src.disconnect(); }catch(e){} Mic.releaseLater(); };
+    return {
+      pause(){ if(paused || mr.state !== 'recording') return; mr.pause(); acc += performance.now() - t0; paused = true; },
+      resume(){ if(!paused) return; mr.resume(); t0 = performance.now(); paused = false; },
+      cancel(){ mr.onstop = null; try{ mr.stop(); }catch(e){} cleanup(); },
+      stop(){
+        return new Promise(res => {
+          if(!paused) acc += performance.now() - t0;
+          mr.onstop = () => {
+            cleanup();
+            const type = mr.mimeType || mime || 'audio/webm';
+            const blob = new Blob(chunks, { type });
+            res({ blob, type, url: URL.createObjectURL(blob), dur: acc / 1000 });
+          };
+          mr.stop();
+        });
+      }
+    };
+  }
+};
+
+/* Kopieren: Clipboard-API, sonst verstecktes textarea + execCommand (für file://) */
+async function copyText(text){
+  try{
+    if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
+  }catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(ta);
+  const prev = document.activeElement;
+  ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  if(prev && prev.focus) prev.focus();
+  return ok;
+}
+
+/* Wellenform-Hilfen */
+function computePeaks(buf, cols){
+  const ch = buf.numberOfChannels, len = buf.length, step = Math.max(1, Math.floor(len / cols));
+  const data = []; for(let c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+  const out = new Float32Array(cols), stride = Math.max(1, (step / 48) | 0);
+  for(let x = 0; x < cols; x++){
+    let m = 0; const s = x * step, e = Math.min(len, s + step);
+    for(let i = s; i < e; i += stride){ let v = 0; for(let c = 0; c < ch; c++) v += Math.abs(data[c][i]); v /= ch; if(v > m) m = v; }
+    out[x] = m;
+  }
+  let mx = 0; for(let i = 0; i < cols; i++) if(out[i] > mx) mx = out[i];
+  if(mx > 0) for(let i = 0; i < cols; i++) out[i] /= mx;
+  return out;
+}
+function fitCanvas(c){
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  return dpr;
+}
+const CSSV = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { wave:'#3b4047', played:'#b9b2a5', text:'#ebe6dc', accent:'#d4ad66', region:'rgba(212,173,102,.16)', regionOff:'rgba(212,173,102,.07)', muted:'#8e939a', li:'#7fc4b3' };
+function drawMini(c, peaks, color){
+  const dpr = fitCanvas(c), g = c.getContext('2d'), W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  if(!peaks) return;
+  const n = peaks.length, bw = W / n;
+  g.fillStyle = color;
+  for(let i = 0; i < n; i++){ const h = Math.max(dpr, peaks[i] * H * 0.85); g.fillRect(i * bw, (H - h) / 2, Math.max(1, bw - dpr), h); }
+}
+
+/* =========================================================
+   1 · AKUSTIK-RÖNTGEN
+   ========================================================= */
+const XR = (() => {
+  const VOWEL = /^[aeiouyàâäéèêëîïôöûùüœæ]/;
+  const NOLI_V = new Set(['onze','onzième','oui','yaourt','yaourts','yoga','yacht','yachts','ouistiti']);
+  const H_MUET = new Set(['homme','hommes','heure','heures','hôtel','hôtels','histoire','histoires','habiter','habite','habites','habitent','habitons','habitez','habité','habitude','habitudes','habitant','habitants','herbe','herbes','hiver','hivers','huile','huiles','hôpital','hôpitaux','humain','humains','humaine','humaines','honneur','heureux','heureuse','heureuses','heureusement','hier','horrible','horribles','hôte','hôtes','humeur','harmonie','hésiter','hésite','habit','habits','habille','habiller','héritage','hélicoptère','hectare','hectares','hygiène','hypothèse','horaire','horaires','horizon','humide','humour','héroïne','hébergement','hormone','hormones','huître','huîtres','honnête','honnêtes','hôtesse']);
+  const vow = w => { if(!w) return false; if(NOLI_V.has(w)) return false; if(VOWEL.test(w)) return true; if(w[0] === 'h') return H_MUET.has(w.replace(/-.*/, '')); return false; };
+  const cons = w => !!w && /^[a-zçœæ]/.test(w) && !vow(w);
+  const NE = w => w === 'ne' || w === "n'";
+  const QUE = w => w === 'que' || w === "qu'";
+
+  const N = {
+    yaNe: "„il n'y a“ wird zu „y a“: il und ne fallen weg.",
+    ya: "„il y a“ wird zu „y a“: das il fällt im Alltag weg.",
+    kesk: "„qu'est-ce que“ schmilzt zu „kès-k(e)“.",
+    esk: "„est-ce que“ wird zu „ès-k(e)“.",
+    chuisNe: "„je ne suis“ wird zu „chuis“: ne fällt weg, j und s verschmelzen zu ch.",
+    chuis: "„je suis“ wird zu „chuis“: das e fällt weg, j und s verschmelzen zu ch.",
+    chaisNe: "„je ne sais“ wird zu „chais“: ne fällt weg, j und s verschmelzen zu ch.",
+    chais: "„je sais“ wird zu „chais“: j und s verschmelzen zu ch.",
+    faut: "„il faut“ wird zu „faut“: das il fällt weg.",
+    pasque: "„parce que“ wird zu „pasque“.",
+    ptet: "„peut-être“ wird zu „p'têt“.",
+    quque: "„quelque chose“ wird zu „quèque chose“: das l verschwindet.",
+    ptit: "„petit“ wird zu „p'tit“: das erste e fällt weg.",
+    vla: "„voilà“ wird oft zu „v'là“.",
+    tsais: "„tu sais“ wird zu „t'sais“.",
+    tuV: "„tu“ vor Vokal wird zu „t'“: t'es, t'as, t'étais.",
+    tuNeV: "„tu n'…“ wird zu „t'…“: ne fällt weg, tu wird zu t'.",
+    iC: "„il/ils“ vor Konsonant klingt oft nur wie „i“: i' fait, i' sont.",
+    iNe: "„il ne …“ wird zu „i' …“: ne fällt weg, vom il bleibt nur das i.",
+    ilNeV: "„il n'…“ wird zu „il …“: ne fällt weg.",
+    jNe: "„je ne“ wird zu „j'“: ne fällt weg, vom je bleibt nur j'.",
+    cNe: "„ce n'est“ wird zu „c'est“: ne fällt weg.",
+    ne: "„ne“ fällt im Alltag fast immer weg, „pas“ trägt die Verneinung allein.",
+    en: "Enchaînement: der hörbare Endkonsonant rutscht an das nächste Wort, beides klingt wie ein Wort."
+  };
+
+  // Reihenfolge zählt: längere Muster zuerst
+  const RULES = [
+    { p:['il',NE,'y','a'], o:'y a', n:N.yaNe },
+    { p:['il',NE,'y','avait'], o:'y avait', n:N.yaNe },
+    { p:['il',NE,'y','aura'], o:'y aura', n:N.yaNe },
+    { p:['il','y','a'], o:'y a', n:N.ya },
+    { p:['il','y','avait'], o:'y avait', n:N.ya },
+    { p:['il','y','aura'], o:'y aura', n:N.ya },
+    { p:["qu'",'est-ce',QUE], o:"kès'k", n:N.kesk },
+    { p:['est-ce',QUE], o:"ès'k", n:N.esk },
+    { p:['je',NE,'suis'], o:'chuis', n:N.chuisNe },
+    { p:['je','suis'], o:'chuis', n:N.chuis },
+    { p:['je',NE,'sais'], o:'chais', n:N.chaisNe },
+    { p:['je','sais'], o:'chais', n:N.chais },
+    { p:['il',NE,'faut'], o:'faut', n:N.faut },
+    { p:['il','faut'], o:'faut', n:N.faut },
+    { p:['il','fallait'], o:'fallait', n:N.faut },
+    { p:['parce',QUE], o:w => w[1] === 'que' ? 'pasque' : "pasqu'", n:N.pasque },
+    { p:['peut-être'], o:"p'têt", n:N.ptet },
+    { p:['quelque','chose'], o:'quèque chose', n:N.quque },
+    { p:[w => /^petite?s?$/.test(w)], o:w => "p'" + w[0].slice(2), n:N.ptit },
+    { p:['voilà'], o:"v'là", n:N.vla },
+    { p:['tu','sais'], o:"t'sais", n:N.tsais },
+    { p:['tu',NE,vow], o:w => "t'" + w[2], n:N.tuNeV },
+    { p:['tu',vow], o:w => "t'" + w[1], n:N.tuV },
+    { p:['je',NE], o:"j'", n:N.jNe, k:'eli', schwa:true },
+    { p:['ce',"n'"], o:"c'", n:N.cNe, k:'eli', schwa:true },
+    { p:[w => w === 'il' || w === 'ils', NE], la:cons, o:"i'", n:N.iNe },
+    { p:['il',NE], la:vow, o:'il', n:N.ilNeV, k:'eli' },
+    { p:['ils',NE], la:vow, o:'ils', n:N.ilNeV, k:'eli' },
+    { p:[w => w === 'il' || w === 'ils'], la:cons, o:"i'", n:N.iC },
+  ];
+
+  const SCHWA = { je:"j'", me:"m'", te:"t'", se:"s'", le:"l'", de:"d'", ce:"c'", que:"qu'" };
+  const schwaNote = w =>
+    w === 'je' ? "„je“ vor Konsonant: das e fällt weg. Vor s, t, p, k, f klingt j' fast wie „ch“ (j'pense ≈ ch'pense)."
+    : w === 'de' ? "Das e in „de“ fällt weg: pas d'problème."
+    : `Das e in „${w}“ fällt weg (e muet).`;
+  const NEG = new Set(['pas','plus','jamais','rien','personne','guère','aucun','aucune','point','nulle','nul','que',"qu'"]);
+
+  // Liaison
+  const DET_Z = new Set(['les','des','ces','mes','tes','ses','nos','vos','leurs','aux','quels','quelles','plusieurs','certains','certaines','différents','divers']);
+  const PRON_Z = new Set(['nous','vous','ils','elles']);
+  const NUM_Z = new Set(['deux','trois','six','dix']);
+  const PREP_Z = new Set(['dans','chez','sans','sous','très','plus','gros','mauvais']);
+  const N_SET = new Set(['un','aucun','mon','ton','son','en','on','rien','bien']);
+  const T_SET = new Set(['tout','quand','dont','petit',"p'tit",'grand','vingt','cent','quant']);
+  const R_SET = new Set(['premier','dernier','léger']);
+  const NO_B = new Set(['et','ou','oui','onze']);
+  function liaisonFor(a, b){
+    if(NO_B.has(b)) return null;
+    if(a === 'neuf' && /^(ans|heures)$/.test(b)) return { s:'v', n:'„neuf“ vor ans und heures wird mit [v] gebunden.' };
+    if(a === 'comment' && /^all/.test(b)) return { s:'t', n:'Feste Wendung: comment‿allez-vous mit [t].' };
+    if(DET_Z.has(a)) return { s:'z', n:'Pflicht-Liaison nach Begleiter: das stumme s klingt wie [z].' };
+    if(PRON_Z.has(a)) return { s:'z', n:'Pflicht-Liaison Pronomen + Verb: das s klingt wie [z].' };
+    if(NUM_Z.has(a)) return { s:'z', n:'Liaison nach Zahl: [z].' };
+    if(PREP_Z.has(a)) return { s:'z', n:'Liaison nach kurzem Wort (dans, chez, très …): [z].' };
+    if(N_SET.has(a)) return { s:'n', n:'Liaison mit [n]: das n wandert an den Anfang des nächsten Worts.' };
+    if(T_SET.has(a)) return { s:'t', n:'Liaison mit [t]: auch ein d am Ende klingt hier wie t.' };
+    if(a === 'est' || a === 'sont') return { s:'t', n:'Liaison nach „est/sont“: üblich, aber kein Muss.', opt:true };
+    if(R_SET.has(a)) return { s:'r', n:'Liaison mit [r].' };
+    return null;
+  }
+  const CSILENT = new Set(['blanc','banc','franc','tabac','estomac','porc','gentil','outil','fusil','sourcil','persil']);
+  const ER_SOUND = new Set(['hier','fer','mer','cher','fier','hiver','super','amer','enfer','ver','cancer','hamster','laser','poster','master','leader','revolver']);
+  function ench(a){
+    if(a.length < 2 || /'$/.test(a) || SCHWA[a] || CSILENT.has(a)) return false;
+    if(/[bcdfgjklmnpqrstvxzç]e$/.test(a) || /(qu|gu)e$/.test(a)) return true;
+    if(/[cflq]$/.test(a)) return true;
+    if(/r$/.test(a)) return !/er$/.test(a) || ER_SOUND.has(a);
+    return a === 'sept' || a === 'huit';
+  }
+
+  function tokenize(text){
+    const re = /aujourd['’]hui|quelqu['’]une?s?|presqu['’]île|[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+)*['’]?/gi;
+    const out = []; let m;
+    while((m = re.exec(text))) out.push({ t:m[0], w:m[0].toLowerCase().replace(/’/g, "'"), s:m.index, e:m.index + m[0].length });
+    return out;
+  }
+
+  function analyze(text){
+    const toks = tokenize(text), n = toks.length;
+    const brk = [];
+    for(let i = 0; i < n - 1; i++) brk[i] = /[^ \t  ]/.test(text.slice(toks[i].e, toks[i + 1].s));
+    const brkRange = (a, b) => { for(let i = a; i < b; i++) if(brk[i]) return true; return false; };
+
+    // 1) Verschmelzungen
+    const segs = [];
+    for(let i = 0; i < n; i++){
+      let hit = null;
+      for(const r of RULES){
+        const L = r.p.length; if(i + L > n) continue;
+        let ok = true;
+        for(let k = 0; k < L; k++){
+          const pe = r.p[k], w = toks[i + k].w;
+          if(typeof pe === 'string' ? pe !== w : !pe(w)){ ok = false; break; }
+          if(k < L - 1 && brk[i + k]){ ok = false; break; }
+        }
+        if(!ok) continue;
+        if(r.la){ const j = i + L; if(j >= n || brk[j - 1] || !r.la(toks[j].w)) continue; }
+        hit = r; break;
+      }
+      if(hit){
+        const L = hit.p.length, words = toks.slice(i, i + L).map(t => t.w);
+        segs.push({ i0:i, i1:i + L - 1, sp: typeof hit.o === 'function' ? hit.o(words) : hit.o, k: hit.k || 'fu', n: hit.n, schwa: !!hit.schwa });
+        i += L - 1;
+      } else segs.push({ i0:i, i1:i, sp:null, k:null });
+    }
+
+    // 2) "ne" fällt weg
+    segs.forEach(s => {
+      if(s.k || !NE(toks[s.i0].w)) return;
+      for(let j = s.i0 + 1; j < Math.min(n, s.i0 + 7); j++){
+        if(brk[j - 1]) break;
+        if(NEG.has(toks[j].w)){ s.sp = ''; s.k = 'eli'; s.n = N.ne; break; }
+      }
+    });
+
+    // 3) e muet
+    segs.forEach((s, idx) => {
+      if(s.k) return;
+      const w = toks[s.i0].w; if(!SCHWA[w]) return;
+      const nx = segs[idx + 1], pv = segs[idx - 1];
+      if(!nx || brkRange(s.i1, nx.i0)) return;
+      const nw = toks[nx.i0].w;
+      if(!cons(nw) || nw[0] === 'h') return;
+      if(nx.sp && /^[a-zç]'/.test(nx.sp)) return;
+      if(pv && pv.schwa && !brkRange(pv.i1, s.i0)) return;
+      if(w !== 'je' && (!pv || brkRange(pv.i1, s.i0))) return;
+      s.sp = SCHWA[w]; s.k = 'eli'; s.schwa = true; s.n = schwaNote(w);
+    });
+
+    // 4) Liaison / Enchaînement
+    const lastWord = s => s.sp != null ? s.sp.split(' ').pop() : toks[s.i1].w;
+    const firstWord = s => s.sp != null ? s.sp.split(' ')[0] : toks[s.i0].w;
+    const vis = segs.filter(s => s.sp !== '');
+    for(let v = 1; v < vis.length; v++){
+      const A = vis[v - 1], B = vis[v];
+      if(brkRange(A.i1, B.i0)) continue;
+      const aw = lastWord(A), bw = firstWord(B);
+      if(/'$/.test(aw) || !vow(bw)) continue;
+      const li = liaisonFor(aw, bw);
+      if(li) B.link = { type:'li', s:li.s, n:li.n, opt:!!li.opt, aw, bw };
+      else if(ench(aw)) B.link = { type:'en', n:N.en, aw, bw };
+    }
+    return { toks, segs };
+  }
+
+  const out = $('#xr-out'), spoken = $('#xr-spoken'), list = $('#xr-list'), input = $('#xr-input'), deIn = $('#xr-de');
+  let lastPlain = '', copyTimer = 0;
+
+  function render(){
+    const text = input.value;
+    const { toks, segs } = analyze(text);
+    if(!toks.length){
+      out.innerHTML = '<span class="muted" style="font-size:16px">Oben einen französischen Satz eintippen.</span>';
+      spoken.innerHTML = ''; list.innerHTML = ''; lastPlain = ''; return;
+    }
+    const notes = [], seen = new Set();
+    const note = (k, from, to, n) => { const key = k + '|' + from.toLowerCase() + '|' + to.toLowerCase(); if(seen.has(key)) return; seen.add(key); notes.push({ k, from, to, n }); };
+    const linkHTML = L => L.type === 'li'
+      ? `<ruby class="lk li${L.opt ? ' opt' : ''}" title="${esc(L.n)}"><span class="arc"></span><rt>${L.s}</rt></ruby>`
+      : `<span class="lk en" title="${esc(L.n)}"><span class="arc"></span></span>`;
+
+    // Röntgenbild
+    let html = esc(text.slice(0, toks[0].s));
+    segs.forEach((s, idx) => {
+      if(idx > 0){
+        const sep = text.slice(toks[segs[idx - 1].i1].e, toks[s.i0].s);
+        html += s.link ? linkHTML(s.link) : esc(sep);
+      }
+      const orig = text.slice(toks[s.i0].s, toks[s.i1].e);
+      if(s.k && s.sp !== '') html += `<ruby class="${s.k}" title="${esc(s.n)}">${esc(orig)}<rt>${esc(s.sp)}</rt></ruby>`;
+      else if(s.k) html += `<s class="drop" title="${esc(s.n)}">${esc(orig)}</s>`;
+      else html += esc(orig);
+      if(s.link) note(s.link.type, s.link.aw + ' ' + s.link.bw, s.link.aw + '‿' + s.link.bw, (s.link.type === 'li' ? `[${s.link.s}] ` : '') + s.link.n);
+      if(s.k) note(s.k, orig, s.sp || '∅', s.n);
+    });
+    html += esc(text.slice(toks[toks.length - 1].e));
+    out.innerHTML = html.replace(/\n/g, '<br>');
+
+    // Gesprochene Fassung
+    // sp = HTML mit Bögen, plain = Text mit ‿ fürs Kopieren
+    let plain = text.slice(0, toks[0].s).trim(), sp = esc(plain), prev = null, cap = true;
+    segs.forEach(s => {
+      if(s.sp === '') return;
+      let word = s.sp != null ? s.sp : text.slice(toks[s.i0].s, toks[s.i1].e);
+      if(prev){
+        let gap = ''; for(let i = prev.i1; i < s.i0; i++) gap += text.slice(toks[i].e, toks[i + 1].s);
+        if(s.link){ sp += `<span class="lk ${s.link.type}"><span class="arc"></span></span>`; plain += '‿'; }
+        else if(/\S/.test(gap)){ const gg = gap.replace(/\s+/g, ' '); sp += esc(gg); plain += gg; if(/[.!?…]/.test(gap)) cap = true; }
+        else { const gg = prev.word.endsWith("'") ? '' : ' '; sp += gg; plain += gg; }
+      }
+      if(cap){ word = word.charAt(0).toUpperCase() + word.slice(1); cap = false; }
+      sp += esc(word); plain += word;
+      prev = { i1: s.i1, word };
+    });
+    const tail = text.slice(toks[toks.length - 1].e).replace(/\s+/g, ' ');
+    sp += esc(tail); plain += tail;
+    spoken.innerHTML = frp(sp);
+    lastPlain = plain.trim();
+
+    // Liste
+    const NAME = { li:'Liaison', en:'Enchaînement', eli:'Elision', fu:'Verschmelzung' };
+    list.innerHTML = notes.length
+      ? notes.slice(0, 40).map(x => `<li><span class="dot c-${x.k}" title="${NAME[x.k]}"></span><div><span class="fr" lang="fr">${esc(x.from)} → ${esc(x.to)}</span><div class="muted small">${esc(x.n)}</div></div></li>`).join('')
+      : '<li style="display:block" class="muted">Hier wird nichts verschluckt oder gebunden.</li>';
+  }
+
+  const SAMPLES = [
+    ["Je ne sais pas. Il y a les amis qui arrivent, mais je suis un peu fatigué. Tu es sûr qu'il n'y a pas de problème ? Vous avez un petit moment ? Qu'est-ce que tu fais aujourd'hui ?",
+     "Ich weiß nicht. Da kommen die Freunde, aber ich bin etwas müde. Bist du sicher, dass es kein Problem gibt? Haben Sie kurz Zeit? Was machst du heute?"],
+    ["On n'a pas le temps. C'est un grand homme, il est très intelligent. Ils ont deux enfants et elle arrive dans une heure.",
+     "Wir haben keine Zeit. Er ist ein großartiger Mensch, er ist sehr klug. Sie haben zwei Kinder, und sie kommt in einer Stunde an."],
+    ["Je vais te dire un truc : je ne peux pas venir ce soir, il faut que je travaille. Tu as un moment demain ?",
+     "Ich sag dir mal was: Ich kann heute Abend nicht kommen, ich muss arbeiten. Hast du morgen Zeit?"]
+  ];
+  let sampleIdx = 0, deb = 0;
+
+  const copyState = m => { $('#xr-copy-state').textContent = m; };
+  function callout(){
+    const fr = input.value.replace(/\s+/g, ' ').trim();
+    const de = deIn.value.replace(/\s+/g, ' ').trim();
+    return `> [!question]- ${de}\n> **Schrift:** *${fr}*\n> **Gesprochen:** ${lastPlain}`;
+  }
+  async function copyCallout(){
+    const btn = $('#xr-copy'), fb = $('#xr-copy-fallback');
+    if(!input.value.trim()){ copyState('Erst oben einen französischen Satz eintippen.'); input.focus(); return; }
+    if(!deIn.value.trim()){ copyState('Erst die deutsche Übersetzung eintragen.'); deIn.focus(); return; }
+    const txt = callout();
+    if(await copyText(txt)){
+      fb.hidden = true; copyState('');
+      btn.textContent = 'Kopiert!';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { btn.textContent = 'Als Obsidian-Callout kopieren'; }, 1600);
+    } else {
+      // Letzter Ausweg: Text sichtbar und markiert hinlegen
+      fb.value = txt; fb.hidden = false; fb.focus(); fb.select();
+      copyState('Kopieren wurde blockiert. Der Text ist markiert: Strg+C drücken, am Handy lange tippen › Kopieren.');
+    }
+  }
+
+  function init(){
+    input.value = store.get('xrText', SAMPLES[0][0]);
+    deIn.value = store.get('xrDe', input.value === SAMPLES[0][0] ? SAMPLES[0][1] : '');
+    render();
+    input.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { render(); store.set('xrText', input.value); }, 120); });
+    deIn.addEventListener('input', () => store.set('xrDe', deIn.value));
+    deIn.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); copyCallout(); } });
+    $('#xr-copy').addEventListener('click', copyCallout);
+    $('#xr-sample').addEventListener('click', () => {
+      sampleIdx = (sampleIdx + 1) % SAMPLES.length;
+      [input.value, deIn.value] = SAMPLES[sampleIdx];
+      store.set('xrText', input.value); store.set('xrDe', deIn.value); render();
+    });
+    document.querySelectorAll('#tab-xray [data-rate]').forEach(b => b.addEventListener('click', () => TTS.speak(input.value, +b.dataset.rate)));
+    $('#xr-stop').addEventListener('click', () => TTS.stop());
+  }
+  return {
+    init, analyze,
+    keys: {
+      space(){ TTS.speaking ? TTS.stop() : TTS.speak(input.value); },
+      e(ev){ ev.preventDefault(); input.focus(); }
+    }
+  };
+})();
+
+/* =========================================================
+   2 · A-B SHADOWING
+   ========================================================= */
+const AB = (() => {
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.preservesPitch = true; audio.mozPreservesPitch = true; audio.webkitPreservesPitch = true;
+  const takeAudio = new Audio();
+  const cv = $('#ab-wave'), g = cv.getContext('2d');
+  let routed = false, loaded = false, buffer = null, peaks = null;
+  let A = null, B = null, loop = false, raf = 0, drag = null, compare = null;
+  let recCtl = null, recBusy = false, recStartPos = 0, takeSeq = 0;
+  const takes = [];
+
+  const status = m => { $('#ab-status').textContent = m; };
+  const dur = () => isFinite(audio.duration) ? audio.duration : 0;
+
+  function route(){
+    if(routed) return; routed = true;
+    try{ const c = ctx(); c.createMediaElementSource(audio).connect(c.destination); }catch(e){}
+  }
+
+  async function load(file){
+    if(!file) return;
+    // Android meldet bei M4A manchmal "video/mp4" oder gar keinen Typ, darum auch die Endung prüfen
+    if(!/^audio\//.test(file.type) && file.type !== 'video/mp4' && !/\.(mp3|wav|m4a|aac|ogg|oga|flac|webm|opus|mp4)$/i.test(file.name)){ status('Das sieht nicht nach einer Audiodatei aus. MP3, M4A oder WAV nehmen.'); return; }
+    route();
+    if(audio.src) URL.revokeObjectURL(audio.src);
+    audio.src = URL.createObjectURL(file);
+    audio.playbackRate = audio.defaultPlaybackRate = +$('#ab-speed').value;
+    loaded = true; buffer = null; peaks = null; A = B = null; loop = false; compare = null;
+    $('#ab-name').textContent = file.name;
+    status('Geladen. Leertaste spielt ab, A und B setzen den Loop.');
+    ui(); draw();
+    try{ buffer = await ctx().decodeAudioData(await file.arrayBuffer()); peaks = null; draw(); }
+    catch(e){ status('Die Wellenform lässt sich nicht lesen, abspielen geht trotzdem.'); }
+  }
+
+  const X = s => dur() > 0 ? s / dur() * cv.width : 0;
+  function draw(){
+    const dpr = fitCanvas(cv), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    if(!loaded){
+      g.fillStyle = COL.muted; g.font = `${13 * dpr}px system-ui, sans-serif`; g.textAlign = 'center';
+      g.fillText('Noch keine Datei geladen', W / 2, H / 2 + 4 * dpr); return;
+    }
+    const bars = Math.max(10, Math.floor(W / (3 * dpr)));
+    if(buffer && (!peaks || peaks.length !== bars)) peaks = computePeaks(buffer, bars);
+    const t = audio.currentTime;
+    let ra = A, rb = B;
+    if(drag && drag.moved){ ra = drag.a; rb = drag.b; }
+    if(ra != null && rb != null){ g.fillStyle = (loop || (drag && drag.moved)) ? COL.region : COL.regionOff; g.fillRect(X(ra), 0, X(rb) - X(ra), H); }
+    if(peaks){
+      const bw = W / peaks.length, xt = X(t);
+      for(let i = 0; i < peaks.length; i++){
+        const x = i * bw, h = Math.max(dpr, peaks[i] * H * 0.82);
+        g.fillStyle = x < xt ? COL.played : COL.wave;
+        g.fillRect(x, (H - h) / 2, Math.max(1, bw - dpr), h);
+      }
+    } else { g.fillStyle = COL.wave; g.fillRect(0, H / 2 - dpr / 2, W, dpr); }
+    const mark = (s, label) => {
+      const x = X(s); g.fillStyle = COL.accent; g.fillRect(x - dpr / 2, 0, 1.5 * dpr, H);
+      g.font = `600 ${11 * dpr}px system-ui, sans-serif`; g.textAlign = 'left'; g.fillText(label, x + 4 * dpr, 13 * dpr);
+    };
+    if(A != null) mark(A, 'A');
+    if(B != null) mark(B, 'B');
+    g.fillStyle = COL.text; g.fillRect(X(t) - dpr / 2, 0, 1.5 * dpr, H);
+  }
+
+  function times(){ $('#ab-time').textContent = fmt(audio.currentTime) + ' / ' + fmt(dur()); }
+  function ui(){
+    $('#ab-play').textContent = audio.paused ? '▶ Play' : '❚❚ Pause';
+    const lb = $('#ab-loop');
+    lb.setAttribute('aria-pressed', String(loop)); lb.textContent = loop ? 'Loop an' : 'Loop aus';
+    $('#ab-loopinfo').textContent = A == null && B == null ? 'Kein Loop'
+      : `A ${A != null ? fmt(A) : '–'}  →  B ${B != null ? fmt(B) : '–'}`;
+    const rb = $('#ab-rec'); rb.classList.toggle('on', !!recCtl); rb.textContent = recCtl ? '■ Stopp' : '● Aufnahme';
+    times();
+  }
+
+  function tick(){
+    const t = audio.currentTime;
+    if(compare && compare.phase === 'orig' && t >= compare.end){ toTake(); }
+    else if(!compare && loop && A != null && B != null && t >= B){ audio.currentTime = A; }
+    draw(); times();
+    raf = audio.paused ? 0 : requestAnimationFrame(tick);
+  }
+  audio.addEventListener('play', () => { if(!raf) raf = requestAnimationFrame(tick); ui(); });
+  audio.addEventListener('pause', () => { ui(); draw(); });
+  // Zweite Prüfung, falls rAF ruht (Fenster im Hintergrund)
+  audio.addEventListener('timeupdate', () => {
+    const t = audio.currentTime;
+    if(compare && compare.phase === 'orig' && t >= compare.end) toTake();
+    else if(!compare && loop && A != null && B != null && t >= B) audio.currentTime = A;
+    times();
+  });
+  audio.addEventListener('loadedmetadata', () => { draw(); times(); });
+  audio.addEventListener('error', () => { if(loaded) status('Diese Datei kann der Browser nicht abspielen. Am sichersten ist MP3.'); });
+  audio.addEventListener('seeked', () => { draw(); times(); });
+  audio.addEventListener('ended', () => {
+    if(compare && compare.phase === 'orig') toTake();
+    else if(loop && A != null && B != null){ audio.currentTime = A; audio.play(); }
+    ui();
+  });
+
+  function toTake(){
+    const c = compare; if(!c) return;
+    c.phase = 'take'; audio.pause();
+    playTake(c.take, () => { compare = null; status('Vergleich fertig.'); });
+  }
+  function playTake(take, onEnd){
+    audio.pause();
+    takeAudio.src = take.url;
+    takeAudio.onended = () => { onEnd && onEnd(); };
+    takeAudio.play().catch(() => {});
+  }
+
+  const need = () => { if(!loaded){ status('Zuerst eine Audiodatei laden.'); return false; } return true; };
+  function toggle(){
+    if(!need()) return;
+    ctx();
+    if(audio.paused){
+      takeAudio.pause(); compare = null;
+      if(loop && A != null && B != null && (audio.currentTime < A || audio.currentTime >= B)) audio.currentTime = A;
+      audio.play().catch(() => status('Abspielen klappt nicht.'));
+    } else audio.pause();
+  }
+  function setA(){ if(!need()) return; A = audio.currentTime; if(B != null && B <= A + 0.05){ B = null; loop = false; } ui(); draw(); }
+  function setB(){
+    if(!need()) return;
+    const t = audio.currentTime; if(A == null) A = 0;
+    if(t <= A + 0.1){ status('B muss hinter A liegen.'); return; }
+    B = t; loop = true; audio.currentTime = A; ui(); draw();
+  }
+  function toggleLoop(){
+    if(A == null || B == null){ status('Erst A und B setzen oder in der Wellenform einen Bereich ziehen.'); return; }
+    loop = !loop; ui(); draw();
+  }
+  function clearLoop(){ A = B = null; loop = false; ui(); draw(); }
+  function seek(d){ if(!need()) return; audio.currentTime = clamp(audio.currentTime + d, 0, dur()); draw(); times(); }
+  function setSpeed(v){
+    v = clamp(Math.round(v * 20) / 20, 0.7, 1.1);
+    $('#ab-speed').value = v; audio.playbackRate = audio.defaultPlaybackRate = v;
+    $('#ab-speed-out').textContent = v.toFixed(2) + '×'; store.set('speed', v);
+  }
+
+  // Wellenform: klicken = springen, ziehen = Loop
+  const posAt = e => { const r = cv.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * dur(); };
+  cv.addEventListener('pointerdown', e => {
+    if(!loaded || !dur()) return;
+    cv.setPointerCapture(e.pointerId);
+    const s = posAt(e); drag = { x0:e.clientX, s0:s, a:s, b:s, moved:false };
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const s = posAt(e);
+    if(Math.abs(e.clientX - drag.x0) > 6) drag.moved = true;
+    drag.a = Math.min(drag.s0, s); drag.b = Math.max(drag.s0, s);
+    if(drag.moved) draw();
+  });
+  cv.addEventListener('pointerup', () => {
+    if(!drag) return; const d = drag; drag = null;
+    if(d.moved && d.b - d.a > 0.15){ A = d.a; B = d.b; loop = true; audio.currentTime = A; }
+    else audio.currentTime = d.s0;
+    ui(); draw();
+  });
+  cv.addEventListener('pointercancel', () => { drag = null; draw(); });
+
+  // Aufnahme
+  async function rec(){
+    if(recBusy) return; recBusy = true;
+    try{
+      if(recCtl){
+        const r = await recCtl.stop(); recCtl = null;
+        addTake(r); $('#ab-recstate').textContent = 'Gespeichert. V vergleicht Original und Aufnahme.';
+      } else {
+        recStartPos = loaded ? audio.currentTime : 0;
+        recCtl = await Recorder.start($('#ab-meter'));
+        $('#ab-recstate').textContent = 'Läuft …';
+      }
+    }catch(e){ recCtl = null; $('#ab-recstate').textContent = micError(e); }
+    recBusy = false; ui();
+  }
+  function addTake(r){
+    const t = { id: ++takeSeq, url: r.url, dur: r.dur, origStart: recStartPos, peaks: null };
+    takes.unshift(t);
+    while(takes.length > 8){ const old = takes.pop(); URL.revokeObjectURL(old.url); }
+    renderTakes();
+    r.blob.arrayBuffer().then(b => ctx().decodeAudioData(b)).then(buf => {
+      t.peaks = computePeaks(buf, 160); t.dur = buf.duration || t.dur; renderTakes();
+    }).catch(() => {});
+  }
+  function renderTakes(){
+    const ul = $('#ab-takes');
+    ul.innerHTML = takes.map(t => `
+      <li data-id="${t.id}">
+        <div class="take-head">
+          <strong>Take ${t.id}</strong><span class="muted small">${fmt(t.dur)}</span>
+          <span class="spacer"></span>
+          <button class="sm" data-act="play">▶ Anhören</button>
+          <button class="sm" data-act="cmp">⇄ Vergleichen</button>
+          <button class="sm ghost" data-act="del" aria-label="Take löschen">✕</button>
+        </div>
+        <canvas class="mini"></canvas>
+      </li>`).join('');
+    ul.querySelectorAll('li').forEach(li => {
+      const t = takes.find(x => x.id === +li.dataset.id);
+      drawMini(li.querySelector('canvas'), t && t.peaks, COL.li);
+    });
+  }
+  $('#ab-takes').addEventListener('click', e => {
+    const btn = e.target.closest('button'); if(!btn) return;
+    const id = +btn.closest('li').dataset.id, t = takes.find(x => x.id === id); if(!t) return;
+    if(btn.dataset.act === 'play'){ compare = null; playTake(t); }
+    else if(btn.dataset.act === 'cmp') doCompare(t);
+    else if(btn.dataset.act === 'del'){ takes.splice(takes.indexOf(t), 1); URL.revokeObjectURL(t.url); renderTakes(); }
+  });
+  function doCompare(t){
+    t = t || takes[0];
+    if(!t){ status('Noch keine Aufnahme da. R startet eine.'); return; }
+    if(!loaded){ playTake(t); return; }
+    const hasLoop = A != null && B != null;
+    const start = hasLoop ? A : t.origStart;
+    const end = hasLoop ? B : Math.min(dur(), start + t.dur * audio.playbackRate);
+    takeAudio.pause(); ctx();
+    compare = { phase:'orig', end, take:t };
+    audio.currentTime = start;
+    audio.play().catch(() => {});
+    status('Erst das Original, dann deine Aufnahme.');
+  }
+
+  function init(){
+    const dz = $('#ab-drop');
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('over')));
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+      e.preventDefault();
+      const f = e.dataTransfer && e.dataTransfer.files[0];
+      if(f){ showTab('ab'); load(f); }
+    });
+    $('#ab-file').addEventListener('change', e => { load(e.target.files[0]); e.target.value = ''; });
+    $('#ab-play').addEventListener('click', toggle);
+    $('#ab-seta').addEventListener('click', setA);
+    $('#ab-setb').addEventListener('click', setB);
+    $('#ab-loop').addEventListener('click', toggleLoop);
+    $('#ab-clear').addEventListener('click', clearLoop);
+    $('#ab-rec').addEventListener('click', rec);
+    $('#ab-speed').addEventListener('input', e => setSpeed(+e.target.value));
+    setSpeed(store.get('speed', 1));
+    ui(); draw();
+  }
+  return {
+    init, redraw(){ draw(); renderTakes(); },
+    keys: {
+      space: toggle, a: setA, b: setB, l: toggleLoop, c: clearLoop, r: rec, v: () => doCompare(),
+      arrowleft: e => seek(e.shiftKey ? -5 : -2), arrowright: e => seek(e.shiftKey ? 5 : 2),
+      '-': () => setSpeed(audio.playbackRate - 0.05), '+': () => setSpeed(audio.playbackRate + 0.05), '=': () => setSpeed(audio.playbackRate + 0.05)
+    }
+  };
+})();
+
+/* =========================================================
+   3 · TABU-UMSCHREIBER
+   ========================================================= */
+const DECK = [
+  ["le frigo","der Kühlschrank",["froid","cuisine","lait","appareil","glace"],["C'est le grand truc blanc où tu mets la nourriture pour qu'elle reste fraîche.","Quand tu rentres des courses, tu ranges le beurre et les yaourts dedans.","Si tu ouvres la porte la nuit, une petite lumière s'allume à l'intérieur."]],
+  ["le petit-déjeuner","das Frühstück",["matin","manger","repas","café","croissant"],["C'est la première chose que tu prends quand tu te lèves.","En France, beaucoup de gens boivent juste un truc chaud avec une tartine avant de partir.","Si tu le sautes, t'as faim vers dix heures."]],
+  ["la boulangerie","die Bäckerei",["pain","baguette","magasin","acheter","boulanger"],["C'est l'endroit où tu vas presque tous les jours pour prendre ton truc long et croustillant.","Ça sent super bon dès que tu passes devant, surtout tôt le matin.","Tu peux y trouver des croissants, des éclairs et des tartes."]],
+  ["le vélo","das Fahrrad",["roue","pédaler","rouler","guidon","casque"],["C'est un moyen de transport sans moteur, tu avances avec la force de tes jambes.","Tu t'assois sur une petite selle et tu tiens la barre devant avec tes mains.","Le Tour de France, c'est une grande course avec ça."]],
+  ["le parapluie","der Regenschirm",["pluie","pleuvoir","mouillé","ouvrir","eau"],["Tu le prends quand le ciel est tout gris et que tu veux pas finir trempé.","C'est un objet qui se plie et que tu tiens au-dessus de ta tête.","En Bretagne, t'as intérêt à en avoir un dans ton sac."]],
+  ["le réveil","der Wecker",["matin","heure","sonner","dormir","lever"],["C'est le truc qui fait du bruit pour te sortir du lit.","Tu le règles le soir pour être sûr de pas rater ton train.","Beaucoup de gens utilisent leur téléphone pour ça maintenant."]],
+  ["la douche","die Dusche",["eau","salle de bain","laver","savon","bain"],["C'est là où tu te mets debout pour te rincer tout le corps.","La plupart des gens la prennent le matin ou après le sport.","Si elle est trop chaude, toute la pièce se remplit de vapeur."]],
+  ["le supermarché","der Supermarkt",["courses","magasin","acheter","caisse","chariot"],["C'est un grand endroit où tu trouves à peu près tout pour la maison, surtout de la nourriture.","Tu prends un panier, tu le remplis, et tu paies à la sortie.","Carrefour, Leclerc ou Lidl, par exemple."]],
+  ["le pain","das Brot",["boulangerie","farine","baguette","manger","four"],["En France, il y en a sur la table à presque tous les repas.","On le fait avec de l'eau, du sel et du levain.","Le matin, beaucoup de gens le coupent en tranches et mettent du beurre dessus."]],
+  ["le fromage","der Käse",["lait","vache","camembert","chèvre","plateau"],["En France, il y en a plus de mille sortes, des doux et des très forts.","Le roquefort, le comté ou le brie, par exemple.","Dans beaucoup de familles, on le sert après le plat principal, juste avant le dessert."]],
+  ["la cuisine","die Küche",["cuisiner","repas","frigo","four","plat"],["C'est la pièce de la maison où tu prépares à manger.","Il y a souvent une plaque, un évier et des placards.","Quand t'as des invités, tout le monde finit toujours par rester là."]],
+  ["le marché","der Markt",["légumes","fruits","acheter","vendeur","dimanche"],["C'est dehors, avec plein de stands, souvent une ou deux fois par semaine.","Tu trouves des produits frais qui viennent directement des producteurs du coin.","Les gens annoncent leurs prix à voix haute et te font goûter des trucs."]],
+  ["la salle de sport","das Fitnessstudio",["muscles","s'entraîner","poids","machine","abonnement"],["C'est un endroit où tu vas pour bouger et devenir plus fort.","Tu paies chaque mois et tu peux y aller quand tu veux.","Il y a des barres, des haltères et souvent des miroirs partout."]],
+  ["les pompes","die Liegestütze",["bras","sol","exercice","monter","descendre"],["Tu te mets à plat ventre, tu poses les mains par terre et tu pousses.","C'est le truc classique qu'on fait à la maison sans matériel, juste avec son corps.","Au début, beaucoup de gens en font sur les genoux."]],
+  ["courir","laufen, joggen",["jambes","vite","footing","chaussures","marathon"],["C'est comme marcher, mais beaucoup plus rapidement.","Le matin, tu vois des gens qui font ça dans le parc avec des écouteurs.","Si tu veux avoir plus de souffle, c'est parfait."]],
+  ["dormir","schlafen",["lit","nuit","fatigué","rêver","yeux"],["C'est ce que ton corps fait pour récupérer, normalement sept ou huit heures d'affilée.","Si tu le fais pas assez, t'es crevé le lendemain.","Certaines personnes le font aussi un peu après le déjeuner."]],
+  ["le voisin","der Nachbar",["maison","à côté","habiter","immeuble","porte"],["C'est la personne qui vit juste en face ou dans l'appartement d'en dessous.","Si tu fais la fête trop tard, c'est lui qui vient se plaindre.","Quand tu pars en vacances, tu peux lui demander d'arroser tes plantes."]],
+  ["le facteur","der Briefträger",["lettre","courrier","poste","colis","boîte"],["C'est la personne qui passe tous les jours dans ta rue avec son vélo jaune ou sa petite voiture.","Il t'apporte les factures et parfois des cartes d'anniversaire.","En fin d'année, il passe chez les gens pour vendre des calendriers."]],
+  ["le médecin","der Arzt",["malade","docteur","hôpital","ordonnance","soigner"],["C'est la personne que tu vas voir quand t'as de la fièvre ou mal quelque part.","Il t'examine, et après tu passes à la pharmacie.","En France, il faut souvent prendre rendez-vous en ligne."]],
+  ["la pharmacie","die Apotheke",["médicament","malade","croix","ordonnance","médecin"],["C'est le magasin avec le signe vert qui clignote dans la rue.","Tu y vas après ton rendez-vous pour récupérer ce qu'on t'a prescrit.","Tu peux aussi demander un conseil si t'as mal à la gorge."]],
+  ["le train","der Zug",["gare","rails","SNCF","voyage","wagon"],["C'est un moyen de transport qui relie les villes entre elles, sans passer par la route.","Le TGV va super vite, entre Paris et Rennes t'en as pour à peu près une heure et demie.","Tu dois montrer ton billet au contrôleur."]],
+  ["la voiture","das Auto",["conduire","rouler","moteur","permis","route"],["À la campagne, la plupart des gens en ont besoin pour aller travailler.","Il faut de l'essence, ou une batterie si elle est électrique.","En France, tu peux commencer à apprendre dès quinze ans, avec un adulte à côté de toi."]],
+  ["les clés","die Schlüssel",["porte","ouvrir","fermer","serrure","maison"],["C'est le petit truc en métal que tu cherches toujours juste avant de partir.","Sans ça, tu peux pas rentrer chez toi.","Beaucoup de gens les accrochent ensemble sur un anneau."]],
+  ["le portable","das Handy",["téléphone","appeler","écran","message","smartphone"],["C'est l'objet que tout le monde a dans la poche et regarde toute la journée.","Tu l'utilises pour parler avec tes potes, prendre des photos ou regarder des vidéos.","Quand la batterie est à un pour cent, c'est la panique."]],
+  ["le repas de famille","das Familienessen",["table","dimanche","parents","grand-mère","manger"],["C'est quand tout le monde se retrouve autour d'un grand plat, souvent le week-end.","Ça peut durer trois heures, avec l'entrée, le plat, le fromage et le dessert.","Il y a toujours un oncle qui commence à parler de politique."]],
+  ["l'anniversaire","der Geburtstag",["gâteau","fête","bougie","cadeau","âge"],["C'est le jour de l'année où t'es né.","Tout le monde chante une chanson et tu souffles sur des petites flammes.","Ce jour-là, tout le monde t'envoie un message."]],
+  ["le week-end","das Wochenende",["samedi","dimanche","semaine","repos","travail"],["C'est les deux jours où la plupart des gens bossent pas.","Le vendredi soir, tout le monde l'attend.","C'est souvent le moment où tu fais la grasse matinée."]],
+  ["les vacances","der Urlaub, die Ferien",["plage","voyage","été","partir","école"],["C'est la période où t'as pas besoin de bosser et où tu fais ce que tu veux.","En août, la moitié de la France est sur la route vers la mer.","Tu reviens bronzé et tu racontes tout à tes potes."]],
+  ["la plage","der Strand",["mer","sable","soleil","nager","maillot"],["C'est l'endroit où tu poses ta serviette en été pour bronzer.","Il y a des vagues, des coquillages, et des enfants qui construisent des châteaux.","En Bretagne, l'eau reste assez fraîche, même en juillet."]],
+  ["la montagne","der Berg, das Gebirge",["haut","ski","neige","randonnée","sommet"],["C'est un endroit très élevé, avec des pentes, où l'air est plus frais.","Les Alpes et les Pyrénées, par exemple.","Tu peux y aller en hiver pour glisser ou en été pour marcher."]],
+  ["la météo","der Wetterbericht",["temps","pluie","soleil","télé","prévisions"],["C'est ce que tu regardes pour savoir s'il faut prendre une veste demain.","On te dit s'il va faire chaud, froid ou s'il y aura du vent.","En Bretagne, elle peut changer trois fois dans la même journée."]],
+  ["le café","der Kaffee",["boire","noir","tasse","matin","expresso"],["C'est la boisson chaude que beaucoup de gens prennent pour se réveiller.","Au comptoir, en France, on le commande souvent tout petit et très fort.","Si t'en prends trop le soir, t'arrives plus à t'endormir."]],
+  ["la poubelle","der Mülleimer",["déchets","ordures","jeter","sac","sale"],["C'est le truc dans la cuisine où tu mets les épluchures et les emballages.","Une fois par semaine, tu la sors devant la maison.","En France, il y en a souvent une avec un couvercle jaune pour le plastique et le carton."]],
+  ["le lave-linge","die Waschmaschine",["laver","vêtements","linge","machine","eau"],["C'est l'appareil qui tourne et qui nettoie tes habits.","Tu mets la lessive, tu choisis le programme et tu attends une heure.","Si tu mets une chaussette rouge avec du blanc, tout ressort rose."]],
+  ["le canapé","das Sofa",["s'asseoir","salon","sofa","coussin","télé"],["C'est le grand siège moelleux où tu te poses le soir pour regarder un film.","Il y a de la place pour deux ou trois personnes.","Quand un pote dort chez toi, il dort parfois dessus."]],
+  ["la fenêtre","das Fenster",["verre","ouvrir","mur","vitre","rideau"],["C'est ce qui laisse entrer la lumière dans une pièce.","Le matin, tu regardes à travers pour voir le temps qu'il fait.","En France, il y a souvent des volets devant."]],
+  ["la recette","das Rezept",["cuisiner","ingrédients","étapes","livre","plat"],["C'est le texte qui t'explique comment préparer quelque chose à manger.","Il te dit combien de beurre, combien de farine, et dans quel ordre tout mettre.","Ta grand-mère en a peut-être tout un cahier."]],
+  ["le beurre","die Butter",["lait","crème","gras","tartine","vache"],["C'est le truc jaune que tu mets sur ton pain le matin.","En Bretagne, on le préfère salé.","Pour faire des croissants, il en faut énormément."]],
+  ["l'œuf","das Ei",["poule","jaune","blanc","coquille","omelette"],["C'est ce que pondent les oiseaux de la ferme, et on en mange plein.","Tu peux le faire dur, à la coque ou au plat.","Pour faire un gâteau, il en faut souvent deux ou trois."]],
+  ["la pomme","der Apfel",["fruit","arbre","rouge","verte","tarte"],["C'est rond, croquant, et ça pousse beaucoup en Normandie.","Avec, on fait du cidre et du jus.","Un proverbe dit qu'en manger une par jour éloigne le médecin."]],
+  ["le magasin bio","der Bioladen",["naturel","cher","légumes","chimique","pesticides"],["C'est une boutique où tout est cultivé sans engrais ni traitements.","La Vie Claire, par exemple.","Les prix sont souvent un peu plus élevés qu'au supermarché."]],
+  ["la randonnée","die Wanderung",["marcher","montagne","sentier","sac à dos","nature"],["C'est quand tu pars à pied pendant plusieurs heures, souvent en forêt.","Tu prends de bonnes chaussures, de l'eau et un truc à grignoter.","En Bretagne, le GR34 longe presque toute la côte."]],
+  ["la sieste","das Nickerchen",["dormir","après-midi","lit","fatigué","courte"],["C'est quand tu fermes les yeux vingt minutes après le déjeuner.","En Espagne, c'est presque une tradition.","Si elle dure trop longtemps, t'es encore plus crevé après."]],
+  ["le rendez-vous","der Termin",["heure","date","médecin","agenda","rencontrer"],["C'est un moment fixé à l'avance où tu dois voir quelqu'un.","Si t'es en retard, tu préviens par message.","Chez le dentiste, il faut parfois attendre trois mois pour en avoir un."]],
+  ["les courses","der Einkauf",["supermarché","acheter","liste","magasin","panier"],["C'est quand tu vas chercher tout ce qu'il te faut pour manger cette semaine.","Tu reviens avec des sacs lourds et tu ranges tout dans le frigo.","Si t'y vas le ventre vide, tu prends toujours trop de trucs."]],
+  ["le boulot","die Arbeit, der Job",["travail","argent","bureau","patron","salaire"],["C'est ce que tu fais en semaine pour gagner ta vie.","Tu y vas le matin et tu rentres le soir, sauf si tu bosses de chez toi.","Le lundi matin, peu de gens ont envie d'y aller."]],
+  ["le déménagement","der Umzug",["cartons","maison","appartement","camion","partir"],["C'est quand tu quittes ton logement pour aller vivre ailleurs.","Tu demandes à tes potes de t'aider à porter les meubles.","Après, tu dois changer ton adresse partout."]],
+  ["le jardin","der Garten",["fleurs","herbe","maison","potager","arroser"],["C'est le bout de terrain derrière ou devant chez toi.","L'été, tu peux y faire des barbecues avec tes amis.","Certains y font pousser leurs tomates et leurs salades."]],
+  ["le chien","der Hund",["aboyer","animal","chat","promener","os"],["On dit que c'est le meilleur ami de l'homme.","Il remue la queue quand il est content de te voir.","Il faut le sortir plusieurs fois par jour, même quand il pleut."]],
+  ["la soupe","die Suppe",["légumes","chaud","bol","cuillère","liquide"],["C'est un plat qu'on mange surtout le soir en hiver.","Tu mixes des carottes, des poireaux et des pommes de terre avec de l'eau.","Quand t'es malade, ta mère t'en fait souvent une."]]
+];
+
+const Tabu = (() => {
+  const TIME = 20;
+  let order = [], pos = 0, state = 'idle';
+  const cd = Countdown(TIME, r => {
+    $('#tb-timer').textContent = Math.ceil(r);
+    $('#tb-timer').classList.toggle('low', r > 0 && r <= 5);
+    $('#tb-bar').style.width = (r / TIME * 100) + '%';
+  }, () => { beep(520, 0.3); reveal(); });
+
+  function shuffle(){
+    order = DECK.map((_, i) => i);
+    for(let i = order.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
+    pos = 0;
+  }
+  function btns(){
+    $('#tb-start').disabled = state !== 'idle';
+    $('#tb-reveal').disabled = state === 'shown';
+  }
+  function render(){
+    const c = DECK[order[pos]];
+    $('#tb-count').textContent = `Karte ${pos + 1} von ${DECK.length}`;
+    $('#tb-word').textContent = c[0];
+    $('#tb-de').textContent = c[1];
+    $('#tb-tabu').innerHTML = c[2].map(w => `<li>${esc(w)}</li>`).join('');
+    $('#tb-excard').hidden = true;
+    state = 'idle'; cd.reset(TIME); btns();
+  }
+  function start(){ if(state !== 'idle') return; state = 'run'; cd.start(); btns(); }
+  function reveal(){
+    if(state === 'shown') return;
+    cd.pause(); state = 'shown';
+    const c = DECK[order[pos]];
+    $('#tb-ex').innerHTML = c[3].map((s, i) => `<li><span>${esc(frp(s))}</span><div class="row"><button class="sm ghost" data-i="${i}" data-r="0.75">▶ 0.75×</button><button class="sm ghost" data-i="${i}" data-r="1">▶ 1×</button></div></li>`).join('');
+    $('#tb-excard').hidden = false; btns();
+  }
+  function next(){ TTS.stop(); pos++; if(pos >= order.length) shuffle(); render(); }
+
+  function init(){
+    shuffle(); render();
+    $('#tb-start').addEventListener('click', start);
+    $('#tb-reveal').addEventListener('click', reveal);
+    $('#tb-next').addEventListener('click', next);
+    $('#tb-ex').addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      TTS.speak(DECK[order[pos]][3][+b.dataset.i], +b.dataset.r);
+    });
+  }
+  return { init, keys: { space(){ state === 'idle' ? start() : state === 'run' ? reveal() : next(); }, n: next } };
+})();
+
+/* =========================================================
+   4 · MONOLOG-TIMER
+   ========================================================= */
+const PROMPTS = [
+  ["Alltag","Raconte ta journée d'hier, du réveil jusqu'au soir.","Erzähl von deinem gestrigen Tag, vom Aufstehen bis zum Abend."],
+  ["Alltag","Décris ta matinée idéale.","Beschreib deinen perfekten Morgen."],
+  ["Alltag","Qu'est-ce que tu fais quand tu as une journée complètement libre ?","Was machst du, wenn du einen ganzen Tag frei hast?"],
+  ["Alltag","Décris l'endroit où tu habites en ce moment : la maison, la rue, le coin.","Beschreib, wo du gerade wohnst: Haus, Straße, Umgebung."],
+  ["Alltag","Parle d'une habitude que tu aimerais changer, et explique pourquoi.","Erzähl von einer Gewohnheit, die du ändern willst, und warum."],
+  ["Alltag","Qu'est-ce qui t'a fait rire ou t'a énervé cette semaine ?","Was hat dich diese Woche zum Lachen gebracht oder genervt?"],
+  ["Alltag","Explique comment tu organises ta semaine.","Erklär, wie du deine Woche planst."],
+  ["Alltag","Décris une personne de ta famille que tu admires.","Beschreib eine Person aus deiner Familie, die du bewunderst."],
+  ["Alltag","Raconte la dernière fois que tu as appris quelque chose de nouveau.","Erzähl, wann du zuletzt was Neues gelernt hast."],
+  ["Alltag","Comment tu te détends le soir ?","Wie entspannst du dich abends?"],
+  ["Essen","Décris ton petit-déjeuner parfait.","Beschreib dein perfektes Frühstück."],
+  ["Essen","Explique comment tu prépares ton plat préféré, étape par étape.","Erklär Schritt für Schritt, wie du dein Lieblingsgericht machst."],
+  ["Essen","Parle d'un aliment que tu n'aimais pas avant et que tu adores maintenant.","Erzähl von einem Lebensmittel, das du früher nicht mochtest und heute liebst."],
+  ["Essen","Quel fromage tu ferais goûter à quelqu'un qui n'en mange jamais, et pourquoi ?","Welchen Käse würdest du jemandem geben, der nie Käse isst, und warum?"],
+  ["Essen","Compare la cuisine allemande et la cuisine française.","Vergleich die deutsche und die französische Küche."],
+  ["Essen","Raconte ta dernière visite au marché ou au supermarché.","Erzähl von deinem letzten Einkauf auf dem Markt oder im Supermarkt."],
+  ["Essen","Qu'est-ce que tu manges après l'entraînement, et pourquoi ?","Was isst du nach dem Training und warum?"],
+  ["Essen","Est-ce que c'est important pour toi de savoir d'où vient ta nourriture ? Pourquoi ?","Ist es dir wichtig zu wissen, woher dein Essen kommt? Warum?"],
+  ["Essen","Décris un repas dont tu te souviens encore aujourd'hui.","Beschreib ein Essen, an das du dich heute noch erinnerst."],
+  ["Essen","Si tu ouvrais un petit restaurant en France, qu'est-ce que tu servirais ?","Wenn du ein kleines Restaurant in Frankreich aufmachen würdest, was gäbe es da?"],
+  ["Bewegung","Décris ta dernière séance de musculation.","Beschreib dein letztes Krafttraining."],
+  ["Bewegung","Explique à un débutant comment faire une pompe correctement.","Erklär einem Anfänger, wie ein sauberer Liegestütz geht."],
+  ["Bewegung","Pourquoi tu fais du sport ? Qu'est-ce que ça t'apporte ?","Warum machst du Sport? Was bringt er dir?"],
+  ["Bewegung","Raconte un jour où tu n'avais pas du tout envie de t'entraîner.","Erzähl von einem Tag, an dem du null Lust aufs Training hattest."],
+  ["Bewegung","Compare l'entraînement à la salle et l'entraînement à la maison.","Vergleich Training im Studio und Training zu Hause."],
+  ["Bewegung","Décris ton programme d'entraînement de la semaine.","Beschreib deinen Trainingsplan für die Woche."],
+  ["Bewegung","Qu'est-ce que tu fais quand tu as des courbatures ?","Was machst du, wenn du Muskelkater hast?"],
+  ["Bewegung","Parle d'un sport que tu aimerais essayer un jour.","Erzähl von einem Sport, den du mal ausprobieren willst."],
+  ["Bewegung","Comment tu restes motivé quand tu ne vois pas de progrès ?","Wie bleibst du dran, wenn du keine Fortschritte siehst?"],
+  ["Bewegung","Décris une balade ou une randonnée qui t'a plu.","Beschreib einen Spaziergang oder eine Wanderung, die dir gefallen hat."],
+  ["Projekte","Si tu pouvais vivre dans n'importe quel pays, tu choisirais lequel, et pourquoi ?","Wenn du in jedem Land leben könntest, welches würdest du nehmen, und warum?"],
+  ["Projekte","Décris ta vie idéale dans un an.","Beschreib dein ideales Leben in einem Jahr."],
+  ["Projekte","Parle d'un projet sur lequel tu travailles en ce moment.","Erzähl von einem Projekt, an dem du gerade arbeitest."],
+  ["Projekte","Explique comment tu apprends le français et ce qui marche le mieux pour toi.","Erklär, wie du Französisch lernst und was bei dir am besten klappt."],
+  ["Projekte","Raconte quelque chose que tu as construit ou créé et dont tu es fier.","Erzähl von etwas, das du gebaut oder gemacht hast und auf das du stolz bist."],
+  ["Projekte","Parle de quelque chose que tu aimerais apprendre aux autres.","Erzähl von etwas, das du anderen gern beibringen würdest."],
+  ["Projekte","Quel est ton plus grand objectif pour l'année prochaine, et comment tu vas l'atteindre ?","Was ist dein größtes Ziel fürs nächste Jahr, und wie willst du es erreichen?"],
+  ["Projekte","Parle d'une erreur que tu as faite dans un projet et de ce que tu en as appris.","Erzähl von einem Fehler in einem Projekt und was du daraus gelernt hast."],
+  ["Projekte","Si tu avais un an sans aucune contrainte, qu'est-ce que tu ferais ?","Wenn du ein Jahr ohne Verpflichtungen hättest, was würdest du machen?"],
+  ["Projekte","Explique une de tes idées à quelqu'un qui ne connaît rien au sujet.","Erklär eine deiner Ideen jemandem, der keine Ahnung vom Thema hat."]
+];
+
+const Mono = (() => {
+  const TOTAL = 120, CATS = ['Alle', 'Alltag', 'Essen', 'Bewegung', 'Projekte'];
+  let cat = store.get('monoCat', 'Alle'), cur = null, state = 'idle', recCtl = null, busy = false, seq = 0;
+  const items = [];
+  const cd = Countdown(TOTAL, r => {
+    $('#mo-timer').textContent = fmt(Math.ceil(r), false);
+    $('#mo-bar').style.width = (r / TOTAL * 100) + '%';
+  }, () => finish(true));
+  const msg = m => { $('#mo-status').textContent = m; };
+
+  function renderCats(){
+    $('#mo-cats').innerHTML = CATS.map(c => `<button data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
+  }
+  function pick(){
+    const pool = PROMPTS.filter(p => cat === 'Alle' || p[0] === cat);
+    let p, guard = 0;
+    do{ p = pool[Math.random() * pool.length | 0]; } while(pool.length > 1 && p === cur && guard++ < 10);
+    cur = p;
+    $('#mo-prompt').textContent = frp(p[1]);
+    $('#mo-de').textContent = p[0] + ' · ' + p[2];
+  }
+  function ui(){
+    $('#mo-start').textContent = state === 'idle' ? 'Start' : state === 'run' ? '❚❚ Pause' : '▶ Weiter';
+    $('#mo-done').disabled = state === 'idle';
+    $('#mo-rec').disabled = state !== 'idle';
+  }
+  async function startPause(){
+    if(busy) return;
+    if(state === 'idle'){
+      busy = true; msg('');
+      if($('#mo-rec').checked){
+        try{ recCtl = await Recorder.start($('#mo-meter')); }
+        catch(e){ recCtl = null; msg(micError(e) + ' Der Timer läuft trotzdem.'); }
+      }
+      busy = false; state = 'run'; cd.start();
+    } else if(state === 'run'){ cd.pause(); recCtl && recCtl.pause(); state = 'pause'; }
+    else { cd.start(); recCtl && recCtl.resume(); state = 'run'; }
+    ui();
+  }
+  async function finish(auto){
+    if(state === 'idle' || busy) return;
+    busy = true; cd.pause();
+    if(auto) beep(440, 0.4);
+    const spoken = TOTAL - Math.max(0, cd.remain);
+    state = 'idle';
+    if(recCtl){
+      const r = await recCtl.stop(); recCtl = null;
+      items.unshift({ id: ++seq, url: r.url, type: r.type, dur: r.dur || spoken, prompt: cur, when: new Date() });
+      renderList();
+      msg(auto ? 'Zeit um. Die Aufnahme liegt unten.' : 'Aufnahme liegt unten.');
+    } else msg(auto ? 'Zeit um.' : '');
+    cd.reset(TOTAL); busy = false; ui();
+  }
+  function renderList(){
+    $('#mo-empty').hidden = items.length > 0;
+    $('#mo-list').innerHTML = items.map(it => {
+      const d = it.when, stamp = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const ext = /mp4/.test(it.type) ? 'm4a' : /ogg/.test(it.type) ? 'ogg' : 'webm';
+      const file = `monolog-${d.toISOString().slice(0, 10)}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.${ext}`;
+      return `<li data-id="${it.id}">
+        <div class="fr" lang="fr">${esc(frp(it.prompt[1]))}</div>
+        <div class="take-head" style="margin-top:4px"><span class="muted small">${stamp} · ${fmt(it.dur, false)}</span><span class="spacer"></span>
+          <a class="btn sm" style="min-height:34px;padding:5px 10px;font-size:13px;text-decoration:none" href="${it.url}" download="${file}">Speichern</a>
+          <button class="sm ghost" data-act="del" aria-label="Aufnahme löschen">✕</button></div>
+        <audio controls preload="metadata" src="${it.url}"></audio>
+      </li>`;
+    }).join('');
+  }
+
+  function init(){
+    renderCats(); pick(); ui(); cd.reset(TOTAL);
+    $('#mo-cats').addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      cat = b.dataset.c; store.set('monoCat', cat); renderCats(); pick();
+    });
+    $('#mo-new').addEventListener('click', pick);
+    $('#mo-say').addEventListener('click', () => cur && TTS.speak(cur[1], 0.9));
+    $('#mo-start').addEventListener('click', startPause);
+    $('#mo-done').addEventListener('click', () => finish(false));
+    $('#mo-list').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act="del"]'); if(!b) return;
+      const id = +b.closest('li').dataset.id, i = items.findIndex(x => x.id === id);
+      if(i > -1){ URL.revokeObjectURL(items[i].url); items.splice(i, 1); renderList(); }
+    });
+  }
+  return { init, keys: { space: startPause, f: () => finish(false), n: pick } };
+})();
+
+/* =========================================================
+   Tabs + Tastatur
+   ========================================================= */
+const TABS = ['xray', 'ab', 'tabu', 'mono'];
+const K = (k, t) => `<span><kbd>${k}</kbd> ${t}</span>`;
+const HINTS = {
+  xray: K('Leertaste', 'Vorlesen / Stopp') + K('E', 'Text bearbeiten') + K('Esc', 'Textfeld verlassen') + K('1–4', 'Tabs'),
+  ab: K('Leertaste', 'Play / Pause') + K('A', 'Start') + K('B', 'Ende') + K('L', 'Loop') + K('C', 'Loop löschen') + K('← →', '2 s') + K('− +', 'Tempo') + K('R', 'Aufnahme') + K('V', 'Vergleichen'),
+  tabu: K('Leertaste', 'Start / Aufdecken / Weiter') + K('N', 'Nächste Karte') + K('1–4', 'Tabs'),
+  mono: K('Leertaste', 'Start / Pause') + K('F', 'Fertig') + K('N', 'Neuer Prompt') + K('1–4', 'Tabs')
+};
+const KEYS = { xray: XR.keys, ab: AB.keys, tabu: Tabu.keys, mono: Mono.keys };
+let curTab = 'xray';
+
+function showTab(id){
+  if(!TABS.includes(id)) id = 'xray';
+  curTab = id; store.set('tab', id);
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  TABS.forEach(t => { $('#tab-' + t).hidden = t !== id; });
+  $('#keyhint').innerHTML = HINTS[id];
+  if(id === 'ab') requestAnimationFrame(() => AB.redraw());
+}
+
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = e.target, tag = el.tagName;
+  const typing = tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable ||
+    (tag === 'INPUT' && !['range', 'checkbox', 'file', 'button'].includes(el.type));
+  if(typing){ if(e.key === 'Escape') el.blur(); return; }
+  const key = e.key === ' ' ? 'space' : e.key.toLowerCase();
+  if(['1', '2', '3', '4'].includes(key)){ showTab(TABS[+key - 1]); return; }
+  if(tag === 'INPUT' && el.type === 'range' && key.startsWith('arrow')) return;
+  const h = KEYS[curTab][key];
+  if(h){ e.preventDefault(); if(key === 'space' && tag === 'BUTTON') el.blur(); h(e); }
+});
+
+document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(curTab === 'ab') AB.redraw(); }, 120); });
+
+TTS.init(); XR.init(); AB.init(); Tabu.init(); Mono.init();
+showTab(store.get('tab', 'xray'));
+</script>
+</body>
+</html>
