@@ -373,7 +373,7 @@ const TTS = {
       this.note(this.isFrFR(this.voice) ? '' : 'Keine fr-FR-Stimme gefunden, es liest eine andere französische Stimme vor.');
       this.waiters.splice(0).forEach(r => r());
     } else if(speechSynthesis.getVoices().length){
-      this.note('Keine französische Stimme gefunden, deshalb klingt es deutsch. Windows: Einstellungen › Zeit und Sprache › Sprache › Französisch hinzufügen. Android: Einstellungen › Sprachausgabe › Sprachdaten für Französisch laden.');
+      this.note('Keine französische Stimme gefunden, deshalb klingt es deutsch. Windows: Einstellungen › Zeit und Sprache › Spracherkennung › Stimmen hinzufügen › Französisch (Frankreich), danach den Browser neu starten. Android: Einstellungen › Sprachausgabe › Sprachdaten für Französisch laden, danach Chrome neu starten.');
     }
   },
   init(){
